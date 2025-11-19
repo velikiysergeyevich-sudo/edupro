@@ -1,0 +1,1234 @@
+openapi: 3.0.3
+info:
+  title: EduPro LMS Platform API
+  description: |
+    Полнофункциональная платформа электронного обучения (LMS) с интеграцией AI, платежами, сертификатами и аналитикой.
+    
+    # Введение
+    EduPro LMS API предоставляет полный доступ ко всем функциям платформы электронного обучения, включая:
+    
+    - Управление пользователями и ролями
+    - Управление курсами, уроками и заданиями
+    - Платежи и подписки
+    - AI-помощник и чат
+    - Сертификация и достижения
+    - Уведомления и аналитика
+    
+    # Аутентификация
+    Для защиты API используется JWT токен. При регистрации или входе пользователь получает:
+    - `token` - JWT токен доступа (действителен 24 часа)
+    - `refreshToken` - токен обновления (действителен 7 дней)
+    
+    Для доступа к защищенным ресурсам добавляйте заголовок:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+    
+    # Статусы ошибок
+    - `400` - Некорректный запрос
+    - `401` - Неавторизованный доступ
+    - `403` - Доступ запрещен
+    - `404` - Ресурс не найден
+    - `422` - Ошибка валидации
+    - `423` - Аккаунт заблокирован
+    - `429` - Слишком много запросов
+    - `500` - Внутренняя ошибка сервера
+    
+    # Стандарты
+    - Все даты представлены в формате ISO 8601
+    - Все суммы в копейках/центах
+    - Все ID представлены в формате UUID
+    - Все ответы API в формате JSON
+  version: 2.0.0
+  contact:
+    name: EduPro LMS Support Team
+    email: support@edupro.com
+    url: https://edupro.com/contact
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: https://edupro.com/terms
+
+servers:
+  - url: https://api.edupro.com
+    description: Production server
+  - url: https://staging-api.edupro.com
+    description: Staging server
+  - url: http://localhost:4000
+    description: Development server
+
+tags:
+  - name: Authentication
+    description: Operations related to user authentication and authorization
+  - name: Users
+    description: Operations related to user management
+  - name: Courses
+    description: Operations related to course management
+  - name: Lessons
+    description: Operations related to lesson management
+  - name: Assignments
+    description: Operations related to assignment management
+  - name: Submissions
+    description: Operations related to assignment submissions
+  - name: Enrollments
+    description: Operations related to course enrollments
+  - name: Payments
+    description: Operations related to payments and subscriptions
+  - name: AI
+    description: Operations related to AI services
+  - name: Certificates
+    description: Operations related to certificates
+  - name: Notifications
+    description: Operations related to notifications
+  - name: Analytics
+    description: Operations related to analytics and reports
+  - name: Admin
+    description: Admin-only operations
+
+paths:
+  # Authentication endpoints
+  /api/auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Регистрация нового пользователя
+      description: Создает нового пользователя с возможностью указания инвайт-кода
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Успешная регистрация
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: Ошибка валидации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Пользователь уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  
+  /api/auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Вход пользователя
+      description: Аутентифицирует пользователя и возвращает токены
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Неверные учетные данные
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  
+  /api/auth/refresh:
+    post:
+      tags:
+        - Authentication
+      summary: Обновление токена
+      description: Обновляет токены доступа по рефреш-токену
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Успешное обновление токена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshTokenResponse'
+        '401':
+          description: Невалидный токен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # User endpoints
+  /api/users/me:
+    get:
+      tags:
+        - Users
+      summary: Получить информацию о текущем пользователе
+      description: Возвращает информацию о текущем аутентифицированном пользователе
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Информация о пользователе
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Course endpoints
+  /api/courses:
+    get:
+      tags:
+        - Courses
+      summary: Получить список курсов
+      description: Возвращает список опубликованных курсов с фильтрацией и пагинацией
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Номер страницы
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+            maximum: 50
+          description: Количество элементов на странице
+        - in: query
+          name: category
+          schema:
+            type: string
+          description: Фильтр по категории
+        - in: query
+          name: level
+          schema:
+            type: string
+            enum: [beginner, intermediate, advanced, all_levels]
+          description: Фильтр по уровню сложности
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Поиск по названию курса
+        - in: query
+          name: isFeatured
+          schema:
+            type: boolean
+          description: Фильтр по рекомендуемым курсам
+      responses:
+        '200':
+          description: Список курсов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  courses:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Course'
+                  total:
+                    type: integer
+                  pages:
+                    type: integer
+        '400':
+          description: Неверные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Courses
+      summary: Создать новый курс
+      description: Создает новый курс (доступно только преподавателям и админам)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCourseRequest'
+      responses:
+        '201':
+          description: Курс создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Доступ запрещен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/courses/{id}:
+    get:
+      tags:
+        - Courses
+      summary: Получить детали курса
+      description: Возвращает подробную информацию о курсе
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID курса
+      responses:
+        '200':
+          description: Детали курса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseWithLessons'
+        '404':
+          description: Курс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Lesson endpoints
+  /api/courses/{courseId}/lessons:
+    get:
+      tags:
+        - Lessons
+      summary: Получить уроки курса
+      description: Возвращает список уроков в курсе
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID курса
+      responses:
+        '200':
+          description: Список уроков
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Lesson'
+        '404':
+          description: Курс не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Enrollment endpoints
+  /api/courses/{id}/enroll:
+    post:
+      tags:
+        - Enrollments
+      summary: Записаться на курс
+      description: Записывает пользователя на курс
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID курса
+      responses:
+        '201':
+          description: Успешно записан на курс
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+        '400':
+          description: Невозможно записаться
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Payment endpoints
+  /api/payments/create:
+    post:
+      tags:
+        - Payments
+      summary: Создать платеж
+      description: Создает новый платеж для курса или подписки
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Платеж создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatePaymentResponse'
+        '400':
+          description: Ошибка создания платежа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # AI endpoints
+  /api/ai/chat/send:
+    post:
+      tags:
+        - AI
+      summary: Отправить сообщение в AI чат
+      description: Отправляет сообщение в AI-помощник с контекстом курса
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIChatRequest'
+      responses:
+        '200':
+          description: Ответ от AI
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIChatResponse'
+        '400':
+          description: Ошибка запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Certificate endpoints
+  /api/certificates:
+    get:
+      tags:
+        - Certificates
+      summary: Получить сертификаты пользователя
+      description: Возвращает список сертификатов текущего пользователя
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Список сертификатов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Certificate'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Notification endpoints
+  /api/notifications:
+    get:
+      tags:
+        - Notifications
+      summary: Получить уведомления пользователя
+      description: Возвращает список уведомлений текущего пользователя
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+          description: Номер страницы
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 10
+            maximum: 50
+          description: Количество элементов на странице
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [info, success, warning, error, achievement, payment, course, assignment, enrollment, system, admin, chat]
+          description: Фильтр по типу уведомления
+      responses:
+        '200':
+          description: Список уведомлений
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationsResponse'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Analytics endpoints
+  /api/analytics/course/{courseId}:
+    get:
+      tags:
+        - Analytics
+      summary: Получить аналитику курса
+      description: Возвращает аналитику по курсу (для преподавателей и админов)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: courseId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID курса
+      responses:
+        '200':
+          description: Аналитика по курсу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseAnalytics'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Доступ запрещен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Admin endpoints
+  /api/admin/platform-analytics:
+    get:
+      tags:
+        - Admin
+      summary: Получить аналитику платформы
+      description: Возвращает общую аналитику платформы (только для админов)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Аналитика платформы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformAnalytics'
+        '401':
+          description: Неавторизованный доступ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Доступ запрещен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # User-related schemas
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор пользователя
+        email:
+          type: string
+          format: email
+          description: Email пользователя
+        fullName:
+          type: string
+          description: Полное имя пользователя
+        avatarUrl:
+          type: string
+          format: uri
+          description: URL аватара пользователя
+        bio:
+          type: string
+          description: Описание пользователя
+        role:
+          type: string
+          enum: [free, premium, teacher, tester, admin, superadmin]
+          description: Роль пользователя
+        isEmailVerified:
+          type: boolean
+          description: Подтвержден ли email
+        subscriptionTier:
+          type: string
+          enum: [basic, pro, enterprise]
+          description: Уровень подписки
+        twoFactorEnabled:
+          type: boolean
+          description: Включена ли двухфакторная аутентификация
+        preferences:
+          type: object
+          description: Настройки пользователя
+          additionalProperties: true
+      required:
+        - id
+        - email
+        - fullName
+        - role
+
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+        inviteCode:
+          type: string
+        recaptchaToken:
+          type: string
+      required:
+        - email
+        - password
+        - fullName
+
+    RegisterResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: JWT токен доступа
+        refreshToken:
+          type: string
+          description: JWT токен обновления
+        requiresEmailVerification:
+          type: boolean
+          description: Требуется ли подтверждение email
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        recaptchaToken:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: JWT токен доступа
+        refreshToken:
+          type: string
+          description: JWT токен обновления
+        subscription:
+          type: object
+          properties:
+            tier:
+              type: string
+              enum: [basic, pro, enterprise]
+            expiresAt:
+              type: string
+              format: date-time
+
+    # Course-related schemas
+    Course:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        coverImageUrl:
+          type: string
+          format: uri
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced, all_levels]
+        category:
+          type: string
+        price:
+          type: number
+          format: decimal
+          description: Цена в валюте
+        currency:
+          type: string
+          default: RUB
+        rating:
+          type: number
+          format: decimal
+          maximum: 5.0
+          minimum: 0.0
+        reviewsCount:
+          type: integer
+        isPublished:
+          type: boolean
+        isFeatured:
+          type: boolean
+        language:
+          type: string
+          default: ru
+        tags:
+          type: array
+          items:
+            type: string
+        previewVideoUrl:
+          type: string
+          format: uri
+        durationHours:
+          type: integer
+        lessonsCount:
+          type: integer
+        studentsCount:
+          type: integer
+        teacher:
+          $ref: '#/components/schemas/User'
+        userProgress:
+          $ref: '#/components/schemas/UserProgress'
+      required:
+        - id
+        - title
+        - description
+        - level
+        - category
+
+    CourseWithLessons:
+      allOf:
+        - $ref: '#/components/schemas/Course'
+        - type: object
+          properties:
+            lessons:
+              type: array
+              items:
+                $ref: '#/components/schemas/Lesson'
+
+    CreateCourseRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 500
+        description:
+          type: string
+          maxLength: 5000
+        coverImageUrl:
+          type: string
+          format: uri
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced, all_levels]
+        category:
+          type: string
+        price:
+          type: number
+          format: decimal
+          minimum: 0
+        tags:
+          type: array
+          items:
+            type: string
+        language:
+          type: string
+          default: ru
+        requirements:
+          type: string
+        targetAudience:
+          type: string
+        learningObjectives:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - description
+
+    # Lesson-related schemas
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        orderIndex:
+          type: integer
+        contentType:
+          type: string
+          enum: [video, text, interactive, quiz, assignment, code_editor, pdf, audio, image]
+        contentUrl:
+          type: string
+          format: uri
+        videoDuration:
+          type: integer
+          description: Длительность видео в секундах
+        isPreview:
+          type: boolean
+        requiresPayment:
+          type: boolean
+        estimatedDuration:
+          type: integer
+          description: Оценочная продолжительность в минутах
+      required:
+        - id
+        - title
+        - orderIndex
+
+    # Enrollment schemas
+    Enrollment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        enrollmentType:
+          type: string
+          enum: [free, paid, invite, subscription]
+        paidPrice:
+          type: number
+          format: decimal
+        enrolledAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        progress:
+          type: number
+          format: decimal
+          maximum: 1.0
+          minimum: 0.0
+      required:
+        - id
+        - userId
+        - courseId
+
+    # Payment schemas
+    CreatePaymentRequest:
+      type: object
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        paymentMethod:
+          type: string
+          enum: [card, yookassa, paypal, crypto, bank_transfer]
+        currency:
+          type: string
+          default: RUB
+      required:
+        - courseId
+        - paymentMethod
+
+    CreatePaymentResponse:
+      type: object
+      properties:
+        payment:
+          $ref: '#/components/schemas/Payment'
+        enrollment:
+          $ref: '#/components/schemas/Enrollment'
+        stripeSessionId:
+          type: string
+          description: Stripe сессия ID (для Stripe платежей)
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+          default: RUB
+        status:
+          type: string
+          enum: [pending, completed, failed, refunded, canceled]
+        paymentMethod:
+          type: string
+          enum: [card, yookassa, paypal, crypto, bank_transfer]
+        stripePaymentId:
+          type: string
+          description: Stripe ID платежа
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - amount
+        - status
+
+    # AI schemas
+    AIChatRequest:
+      type: object
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        lessonId:
+          type: string
+          format: uuid
+        assignmentId:
+          type: string
+          format: uuid
+        message:
+          type: string
+          maxLength: 2000
+        context:
+          type: object
+          description: Дополнительный контекст для AI
+      required:
+        - courseId
+        - message
+
+    AIChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+          description: Ответ от AI
+        modelUsed:
+          type: string
+          description: Модель, использованная для ответа
+        context:
+          type: object
+          description: Контекст, использованный для генерации ответа
+        timestamp:
+          type: string
+          format: date-time
+
+    # Certificate schemas
+    Certificate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        courseTitle:
+          type: string
+        issueDate:
+          type: string
+          format: date-time
+        certificateUrl:
+          type: string
+          format: uri
+        verificationCode:
+          type: string
+        status:
+          type: string
+          enum: [active, revoked, expired]
+      required:
+        - id
+        - userId
+        - courseId
+        - courseTitle
+        - certificateUrl
+
+    # Notification schemas
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [info, success, warning, error, achievement, payment, course, assignment, enrollment, system, admin, chat]
+        isRead:
+          type: boolean
+        actionUrl:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - message
+        - type
+        - isRead
+
+    NotificationsResponse:
+      type: object
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+        pages:
+          type: integer
+
+    # User progress schemas
+    UserProgress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        lessonsCompleted:
+          type: integer
+        total_lessons:
+          type: integer
+        overallProgress:
+          type: number
+          format: decimal
+          maximum: 1.0
+          minimum: 0.0
+        lessonProgress:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              completed:
+                type: boolean
+              completedAt:
+                type: string
+                format: date-time
+              score:
+                type: number
+                format: decimal
+                maximum: 1.0
+                minimum: 0.0
+        lastAccessedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - courseId
+
+    # Analytics schemas
+    CourseAnalytics:
+      type: object
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        totalEnrollments:
+          type: integer
+        completedEnrollments:
+          type: integer
+        completionRate:
+          type: number
+          format: decimal
+          maximum: 1.0
+          minimum: 0.0
+        avgRating:
+          type: number
+          format: decimal
+          maximum: 5.0
+          minimum: 0.0
+        totalRevenue:
+          type: number
+          format: decimal
+        lessons:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              completionRate:
+                type: number
+                format: decimal
+
+    PlatformAnalytics:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        totalCourses:
+          type: integer
+        totalEnrollments:
+          type: integer
+        totalPayments:
+          type: integer
+        totalRevenue:
+          type: number
+          format: decimal
+        revenueByMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month:
+                type: string
+                format: date
+              total:
+                type: number
+                format: decimal
+
+    # Common schemas
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Описание ошибки
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+        deviceId:
+          type: string
+      required:
+        - refreshToken
+
+    RefreshTokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        refreshToken:
+          type: string
+
+externalDocs:
+  description: Документация EduPro LMS
+  url: https://edupro.com/docs

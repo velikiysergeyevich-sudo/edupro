@@ -1,0 +1,105 @@
+# Multi-stage build for optimal Docker image
+# Stage 1: Build dependencies
+FROM node:18-alpine AS base
+
+# Create app directory
+WORKDIR /app
+
+# Install dependencies as a separate layer for better caching
+COPY package*.json ./
+
+# Install production dependencies only
+RUN npm ci --only=production --no-audit --no-fund && npm cache clean --force
+
+# Stage 2: Build application
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+# Install all dependencies (including dev dependencies) for building
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
+
+# Copy source code
+COPY . .
+
+# Build the application
+RUN npm run build
+
+# Stage 3: Production image
+FROM node:18-alpine AS production
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nextjs -u 1001
+
+WORKDIR /app
+
+# Copy built application from builder stage
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/package*.json ./
+
+# Copy production dependencies from base stage
+COPY --from=base /app/node_modules ./node_modules
+
+# Create necessary directories and set permissions
+RUN mkdir -p /app/logs && \
+    mkdir -p /app/uploads && \
+    chown -R nextjs:nodejs /app
+
+# Switch to non-root user
+USER nextjs
+
+# Create unprivileged user and adjust file ownership
+RUN chown -R nextjs:nodejs /app
+
+# Expose port
+EXPOSE 4000
+
+# Add health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD node healthcheck.js
+
+# Create a simple health check script
+RUN echo '#!/usr/bin/env node\n'\
+'const http = require("http");\n'\
+'const options = {\n'\
+'  host: "localhost",\n'\
+'  port: 4000,\n'\
+'  path: "/health",\n'\
+'  timeout: 5000\n'\
+'};\n'\
+'const req = http.request(options, (res) => {\n'\
+'  if (res.statusCode === 200) {\n'\
+'    process.exit(0);\n'\
+'  } else {\n'\
+'    process.exit(1);\n'\
+'  }\n'\
+'});\n'\
+'req.on("error", () => process.exit(1));\n'\
+'req.end();' > healthcheck.js
+
+# Set production environment
+ENV NODE_ENV=production
+
+# Add security headers and hardening
+RUN apk add --no-cache tini
+
+ENTRYPOINT ["/sbin/tini", "--"]
+
+# Start application with proper process management
+CMD ["node", "dist/index.js"]
+
+# Labels for metadata
+LABEL maintainer="EduPro LMS Team" \
+      version="1.0.0" \
+      description="EduPro LMS Backend API" \
+      org.opencontainers.image.source="https://github.com/edupro/lms-backend"
+
+# Set secure environment variables defaults
+ENV NODE_OPTIONS="--max-old-space-size=4096 --no-warnings" \
+    NPM_CONFIG_LOGLEVEL=warn \
+    TZ=Etc/UTC
+
+# Create volumes for logs and uploads
+VOLUME ["/app/logs", "/app/uploads"]

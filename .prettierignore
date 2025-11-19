@@ -1,0 +1,644 @@
+# Dependencies
+node_modules/
+jspm_packages/
+bower_components/
+
+# Production environment files
+.env.production
+.env.local
+.env.development.local
+.env.test.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.backup
+.env.local.backup
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.db3
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+Icon?
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+*~
+.swm
+.idea/
+*.iml
+*.iws
+*.ipr
+*.bak
+*.tmp
+*.temp
+
+# Build outputs
+lib/
+dist/
+tmp/
+compiled/
+out/
+
+# Next.js specific
+.next/
+.next/cache/
+.next/server/
+.next/static/
+.next/standalone/
+.next/trace/
+out/
+
+# Testing
+coverage/
+.nyc_output/
+.jest/
+jest-coverage/
+test-results/
+test-reports/
+
+# CI/CD
+.semaphore/
+.circleci/
+.drone.yml
+.travis.yml
+.github/
+
+# Cache
+.cache/
+.npm/
+.yarn/
+.yarn-cache/
+.bower-cache/
+.bower-registry/
+.node_modules/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Backup files
+*.bak
+*.BAK
+*~
+.tmp
+.temp
+.swp
+.swo
+.DS_Store
+ehthumbs.db
+Icon?
+Thumbs.db
+*.orig
+
+# Secrets and sensitive information
+secrets/
+secrets/**
+credentials/
+credentials/**
+private.pem
+private.key
+id_rsa
+id_rsa.pub
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+
+# Session files
+sessions/
+sessions/**
+
+# Local configurations
+config/local.json
+config/production.json
+config/staging.json
+
+# Database directories
+dev-database/
+prod-database/
+test-database/
+database/
+db/
+postgres_data/
+redis_data/
+mongo_data/
+
+# Uploads and media
+uploads/
+upload/
+public/uploads/
+public/upload/
+media/
+public/media/
+assets/
+public/assets/
+public/images/
+public/videos/
+public/audio/
+public/documents/
+
+# Error logs
+logs/
+public/logs/
+storage/logs/
+
+# Development files
+dev/
+dev/**
+development/
+development/**
+
+# Production files
+prod/
+prod/**
+production/
+production/**
+
+# Staging files
+staging/
+staging/**
+
+# Private files
+private/
+private/**
+
+# Configuration backups
+config/*.backup
+config/*backup*
+config/backup/
+
+# Temporary files
+tmp/
+temp/
+tmp/**
+temp/**
+public/tmp/
+public/temp/
+
+# Lock files
+*.lock
+package-lock.json
+yarn.lock
+
+# OS specific
+ehthumbs.db
+Thumbs.db
+Icon?
+
+# Additional sensitive files
+security/
+secrets/
+credentials/
+*.secret
+*.token
+
+# Configuration files that might contain sensitive data
+config/database.yml
+config/secrets.yml
+config/credentials.yml
+config/master.key
+config/ssl/
+config/ssl-cert-snakeoil.key
+config/ssl-cert-snakeoil.pem
+config/ssl/certs/*
+config/ssl/private/*
+
+# Git files (not needed for formatting)
+.git/
+.gitignore
+.gitattributes
+.gitmodules
+
+# IDE configuration
+.editorconfig
+.eslintignore
+.prettierignore
+.stylelintignore
+
+# IDE cache and temporary files
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.cache/
+.nyc_config
+.nyc/
+
+# Documentation that shouldn't be formatted
+docs/_build/
+docs/_build/**
+docs/generated/
+docs/generated/**
+
+# Database migrations
+migrations/
+migrations/**
+
+# Test fixtures and snapshots (already formatted by Jest)
+**/__snapshots__/
+**/__snapshots__/**
+**/__tests__/
+**/test/**
+**/tests/**
+**/spec/**
+**/specs/**
+
+# Compiled assets
+public/dist/
+public/build/
+public/assets/
+public/static/
+
+# Third-party libraries
+vendor/
+vendor/**
+lib/
+lib/**
+
+# Static site generator outputs
+_site/
+_site/**
+_build/
+_build/**
+
+# Documentation builds
+_site/
+_site/**
+_build/
+_build/**
+docs/_build/
+docs/_build/**
+
+# Lock files that shouldn't be formatted
+yarn.lock
+package-lock.json
+Gemfile.lock
+Pipfile.lock
+poetry.lock
+
+# Configuration files in various formats that might contain sensitive data
+*.key
+*.token
+*.env
+.env.*
+
+# SSH keys
+.ssh/
+.ssh/**
+
+# Additional security files
+security/
+security/**
+
+# Configuration that might have secrets
+config/keys.yml
+config/keys/**
+config/secrets/**
+config/credentials/**
+
+# Additional temporary files
+node_modules/.cache/
+node_modules/.cache/**
+.npm/_cacache/
+.npm/_cacache/**
+.yarn/cache/
+.yarn/cache/**
+
+# Development only files
+dev/
+dev/**
+development/
+development/**
+node_modules/.bin/
+
+# Additional OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Additional IDE files
+.vs/
+.vs/**
+*.swm
+*.swn
+*.swo
+*.swp
+
+# Additional cache files
+node_modules/.cache/
+node_modules/.cache/**
+.npm/_cacache/
+.npm/_cacache/**
+.yarn/cache/
+.yarn/cache/**
+
+# Production specific (but development files)
+node_modules/.cache/
+node_modules/.cache/**
+
+# Configuration files for various tools
+.yarnrc
+.eslintrc
+.prettierrc
+.stylelintrc
+.babelrc
+.postcssrc
+.rolluprc
+.webpackrc
+.vimrc
+.emacs
+
+# Backup files of any kind
+*.backup
+*.bak
+*.old
+*.orig
+*.original
+*.save
+*.tmp
+*.temp
+
+# Development tools configuration
+.editorconfig
+.eslintignore
+.prettierignore
+.stylelintignore
+
+# Additional sensitive files
+config/initializers/secret_token.rb
+config/initializers/devise.rb
+config/initializers/carrierwave.rb
+config/initializers/fog.rb
+config/initializers/mail.rb
+config/initializers/smtp.rb
+config/initializers/redis.rb
+
+# OS generated files that might appear in various systems
+.AppleDouble
+.LSOverride
+.Spotlight-V100/*
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Additional files that shouldn't be formatted
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Session files (not for formatting)
+sess_*
+sessions/
+
+# Cache files (not for formatting)
+cache/
+.cache/
+*.cache
+
+# Lock files (not for formatting)
+*.lock
+package-lock.json
+yarn.lock
+Gemfile.lock
+Pipfile.lock
+poetry.lock
+
+# Additional files that might be binary or don't need formatting
+*.bin
+*.exe
+*.dll
+*.so
+*.dylib
+*.jar
+*.war
+*.zip
+*.tar
+*.gz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.dmg
+*.iso
+*.img
+*.msi
+*.deb
+*.rpm
+*.pkg
+
+# Docker and container related
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
+Dockerfile.*
+
+# Kubernetes
+*.kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.*
+
+# Ansible
+*.retry
+
+# Vagrant
+.vagrant/
+.vagrant/**
+
+# Configuration that might be in binary format or otherwise shouldn't be formatted
+*.ttf
+*.woff
+*.woff2
+*.eot
+*.svg
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.ico
+*.webp
+*.avif
+*.apng
+
+# Additional IDE files that don't need formatting
+*.iml
+*.ipr
+*.iws
+*.sublime-project
+*.sublime-workspace
+
+# Vim swap files
+*.swp
+*.swo
+*.swn
+*.swm
+
+# Emacs backup files
+*~
+\#*\#
+
+# Additional temporary files
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
+
+# Configuration files that might contain secrets or sensitive data
+config/cable.yml
+config/storage.yml
+config/resque.yml
+config/sidekiq.yml
+config/schedule.rb
+config/puma.rb
+config/unicorn.rb
+config/nginx.conf
+config/nginx/**
+config/ssl/**
+config/application.yml
+config/env.yml
+
+# Production environment specific
+.env.production
+.env.staging
+.env.testing
+.env.backup
+
+# Development environment specific
+.env.development
+.env.dev
+.env.local
+
+# Additional files that might not be meant for formatting
+*.min.js
+*.min.css
+*.bundle.js
+*.bundle.css
+
+# Files that are auto-generated
+*.generated.js
+*.generated.ts
+*.auto.js
+*.auto.ts
+**/generated/**
+**/auto-generated/**
+
+# Additional cache directories
+.cache/
+.nyc_output/
+.nyc/
+.pytest_cache/
+.pytest_cache/**
+.hypothesis/
+.hypothesis/**
+
+# Additional OS files
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.com.apple.FinderInfo
+.Python
+.svn/
+.svn/**
+.hg/
+.hg/**
+
+# Additional editor backup files
+*~
+*.bak
+*.backup
+*.orig
+*.rej
+*.swp
+*.swo
+
+# Additional temporary and temporary-like files
+tmp/
+temp/
+tmp/**
+temp/**
+public/tmp/
+public/temp/
+
+# Additional cache files
+cache/
+.cache/
+*.cache
+
+# Additional lock files
+*.lock
+package-lock.json
+yarn.lock
+
+# OS-specific files
+ehthumbs.db
+Thumbs.db
+Icon?
+
+# Additional application specific
+*.env
+.env.local
+.env.*.local
+.env.local.*
+
+# Development specific files
+.env.local
+.env.*.local
+.env.local.*
+
+# Backup environment files
+.env.backup
+.env.backup.*
+.env.*.backup
+
+# Additional files that shouldn't be formatted during development
+*.log
+logs/
+tmp/
+public/uploads/
+public/system/

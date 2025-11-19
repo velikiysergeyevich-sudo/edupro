@@ -1,0 +1,41 @@
+# Node.js version for EduPro LMS
+# This file specifies the Node.js version required for the project
+# 
+# To use this version automatically with nvm:
+#   nvm use
+#
+# To install and use this version:
+#   nvm install
+#   nvm use
+#
+# The project has been tested and is compatible with this version of Node.js
+# Using a different version may lead to unexpected behavior or compatibility issues
+#
+# Version: 18.17.0 (LTS - latest tested version as of project setup)
+# This version is chosen based on:
+# - Compatibility with the project dependencies
+# - Long-term support (LTS) for stability
+# - Performance characteristics required by the project
+# - Compatibility with deployment environments
+
+18.17.0
+
+# Additional notes:
+# For backend services: Node.js v18+ is required
+# For frontend build tools: Node.js v18+ is required
+# For development tools: Node.js v18+ is required
+# For testing framework: Node.js v18+ is required
+# 
+# This version ensures:
+# - Compatibility with Next.js 14+
+# - Compatibility with TypeScript 5+
+# - Compatibility with all project dependencies
+# - Performance optimization for the application stack
+# - Security updates and fixes
+#
+# If you need to upgrade Node.js in the future:
+# 1. Update this file
+# 2. Test all functionality thoroughly
+# 3. Update documentation if needed
+# 4. Update Dockerfiles and deployment configurations
+# 5. Update package.json engines field

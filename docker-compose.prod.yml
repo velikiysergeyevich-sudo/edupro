@@ -1,0 +1,712 @@
+# EduPro LMS Production Environment
+# 
+# Docker Compose конфигурация для продакшена
+# 
+# Usage:
+#   docker-compose -f docker-compose.prod.yml up -d
+#   docker-compose -f docker-compose.prod.yml down
+#   docker-compose -f docker-compose.prod.yml up --build
+
+version: '3.8'
+
+name: 'edupro-prod'
+
+services:
+  # PostgreSQL Database for production
+  postgres:
+    image: postgres:15-alpine
+    container_name: edupro-prod-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-edupro_prod}
+      POSTGRES_USER: ${DB_USER:-edupro}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - type: volume
+        source: postgres_data_prod
+        target: /var/lib/postgresql/data
+        volume:
+          nocopy: true
+      - type: bind
+        source: ./init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+        read_only: true
+      - type: volume
+        source: postgres_backups_prod
+        target: /backups
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c maintenance_work_mem=64MB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c default_statistics_target=100
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=200
+      -c work_mem=4MB
+      -c min_wal_size=1GB
+      -c max_wal_size=4GB
+      -c max_worker_processes=2
+      -c max_parallel_workers_per_gather=1
+      -c max_parallel_workers=2
+      -c max_parallel_maintenance_workers=1
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-edupro} -d ${DB_NAME:-edupro_prod}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - edupro-prod-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.5'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+      placement:
+        constraints:
+          - node.labels.type == database
+
+  # Redis Cache for production
+  redis:
+    image: redis:7-alpine
+    container_name: edupro-prod-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 1gb --maxmemory-policy allkeys-lru --save 900 1 300 10 60 10000
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - type: volume
+        source: redis_data_prod
+        target: /data
+      - type: volume
+        source: redis_conf_prod
+        target: /usr/local/etc/redis
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - edupro-prod-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+      placement:
+        constraints:
+          - node.labels.type == cache
+
+  # MongoDB for additional data storage in production
+  mongodb:
+    image: mongo:7.0
+    container_name: edupro-prod-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-edupro_mongo}
+    volumes:
+      - type: volume
+        source: mongo_data_prod
+        target: /data/db
+    ports:
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
+    command: mongod --wiredTigerCacheSizeGB 1 --setParameter maxTransactionLockRequestTimeoutMillis=5000
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - edupro-prod-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.2'
+        reservations:
+          memory: 512M
+          cpus: '0.3'
+      placement:
+        constraints:
+          - node.labels.type == database
+
+  # Ollama AI Service for production
+  ollama:
+    image: ollama/ollama:latest
+    container_name: edupro-prod-ollama
+    restart: unless-stopped
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_PORT=11434
+      - CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-}
+      - OLLAMA_MODELS=/models
+      - OLLAMA_KEEP_ALIVE=5m
+      - OLLAMA_NUM_PARALLEL=2
+      - OLLAMA_MAX_LOADED_MODELS=2
+    volumes:
+      - type: volume
+        source: ollama_data_prod
+        target: /root/.ollama
+      - type: bind
+        source: /mnt/models
+        target: /models
+        read_only: true
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    networks:
+      - edupro-prod-network
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '3.0'
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        reservations:
+          memory: 4G
+          cpus: '1.0'
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+      placement:
+        constraints:
+          - node.labels.type == gpu
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+
+  # Backend API Server for production
+  backend:
+    image: ${DOCKER_REGISTRY:-eduprolms}/backend:${IMAGE_TAG:-latest}
+    container_name: edupro-prod-backend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=${BACKEND_PORT:-4000}
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_URL=${BACKEND_URL}
+      - DB_HOST=postgres
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-edupro_prod}
+      - DB_USER=${DB_USER:-edupro}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRE=${JWT_EXPIRE:-24h}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_S3_REGION=${AWS_S3_REGION:-us-east-1}
+      - RECAPTCHA_SECRET_KEY=${RECAPTCHA_SECRET_KEY}
+      - SENTRY_DSN=${SENTRY_DSN}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - TRUST_PROXY=true
+      - MAX_OLD_SPACE_SIZE=4096
+      - SECURE_COOKIES=true
+    volumes:
+      - type: volume
+        source: backend_uploads_prod
+        target: /app/uploads
+      - type: volume
+        source: backend_logs_prod
+        target: /app/logs
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - edupro-prod-network
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '1.0'
+      placement:
+        constraints:
+          - node.labels.type == backend
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  # Frontend Next.js Application for production
+  frontend:
+    image: ${DOCKER_REGISTRY:-eduprolms}/frontend:${IMAGE_TAG:-latest}
+    container_name: edupro-prod-frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=${BACKEND_URL}
+      - NEXT_PUBLIC_WS_URL=${WS_URL}
+      - NEXT_PUBLIC_APP_ENV=production
+      - NEXT_PUBLIC_STRIPE_PUBLIC_KEY=${NEXT_PUBLIC_STRIPE_PUBLIC_KEY}
+      - NEXT_PUBLIC_SENTRY_DSN=${SENTRY_DSN}
+      - NEXT_PUBLIC_RECAPTCHA_SITE_KEY=${RECAPTCHA_SITE_KEY}
+      - NEXT_PUBLIC_BASE_URL=${FRONTEND_URL}
+    volumes:
+      - type: volume
+        source: next_cache_prod
+        target: /app/.next/cache
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    networks:
+      - edupro-prod-network
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+      placement:
+        constraints:
+          - node.labels.type == frontend
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Nginx Reverse Proxy for production
+  nginx:
+    image: nginx:alpine
+    container_name: edupro-prod-nginx
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./nginx/nginx.prod.conf
+        target: /etc/nginx/nginx.conf
+        read_only: true
+      - type: bind
+        source: ./nginx/conf.d
+        target: /etc/nginx/conf.d
+        read_only: true
+      - type: bind
+        source: /etc/ssl/certs
+        target: /etc/nginx/ssl
+        read_only: true
+      - type: volume
+        source: nginx_cache_prod
+        target: /var/cache/nginx
+      - type: volume
+        source: nginx_logs_prod
+        target: /var/log/nginx
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080" # For health checks
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - edupro-prod-network
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.25'
+      placement:
+        constraints:
+          - node.labels.type == proxy
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "service", "nginx", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Queue Processing Service (Bull) for production
+  queue-worker:
+    image: ${DOCKER_REGISTRY:-eduprolms}/backend:${IMAGE_TAG:-latest}
+    container_name: edupro-prod-queue-worker
+    restart: unless-stopped
+    command: npm run queue:worker
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=postgres
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-edupro_prod}
+      - DB_USER=${DB_USER:-edupro}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - edupro-prod-network
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+      placement:
+        constraints:
+          - node.labels.type == worker
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+
+  # Monitoring and Logging Stack for production
+  grafana:
+    image: grafana/grafana-enterprise
+    container_name: edupro-prod-grafana
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SMTP_ENABLED=${GF_SMTP_ENABLED:-false}
+      - GF_SERVER_HTTP_PORT=3000
+      - GF_SERVER_ROOT_URL=${GRAFANA_URL}
+    volumes:
+      - type: volume
+        source: grafana_data_prod
+        target: /var/lib/grafana
+      - type: bind
+        source: ./grafana/provisioning
+        target: /etc/grafana/provisioning
+      - type: bind
+        source: ./grafana/dashboards
+        target: /etc/grafana/dashboards
+    ports:
+      - "127.0.0.1:3001:3000"
+    networks:
+      - edupro-prod-network
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.25'
+      placement:
+        constraints:
+          - node.labels.type == monitoring
+
+  prometheus:
+    image: prom/prometheus
+    container_name: edupro-prod-prometheus
+    restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./prometheus/prometheus.prod.yml
+        target: /etc/prometheus/prometheus.yml
+        read_only: true
+      - type: volume
+        source: prometheus_data_prod
+        target: /prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+      - '--web.read-timeout=5m'
+      - '--web.max-connections=512'
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - edupro-prod-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+      placement:
+        constraints:
+          - node.labels.type == monitoring
+
+  # Elasticsearch for search functionality in production
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: edupro-prod-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms1g -Xmx1g"
+      - xpack.security.enabled=false
+      - xpack.monitoring.collection.enabled=true
+      - cluster.name=edupro-cluster
+      - node.name=elasticsearch
+      - bootstrap.memory_lock=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - type: volume
+        source: elasticsearch_data_prod
+        target: /usr/share/elasticsearch/data
+      - type: bind
+        source: ./elasticsearch/elasticsearch.prod.yml
+        target: /usr/share/elasticsearch/config/elasticsearch.yml
+        read_only: true
+    ports:
+      - "127.0.0.1:9200:9200"
+    networks:
+      - edupro-prod-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cat/health >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.5'
+        reservations:
+          memory: 1G
+          cpus: '0.5'
+      placement:
+        constraints:
+          - node.labels.type == search
+
+  # Redis Commander for production (admin/maintenance)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: edupro-prod-redis-commander
+    restart: on-failure
+    environment:
+      - REDIS_HOSTS=local:redis:6379:${REDIS_PASSWORD}
+      - HTTP_USER=${REDIS_COMMANDER_USER}
+      - HTTP_PASSWORD=${REDIS_COMMANDER_PASSWORD}
+    ports:
+      - "127.0.0.1:8081:8081"
+    networks:
+      - edupro-prod-network
+    depends_on:
+      - redis
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.25'
+        reservations:
+          memory: 64M
+          cpus: '0.1'
+      placement:
+        constraints:
+          - node.labels.type == admin
+
+networks:
+  edupro-prod-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.27.0.0/16
+    attachable: true
+
+volumes:
+  postgres_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/postgres_data_prod
+  redis_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/redis_data_prod
+  mongo_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/mongo_data_prod
+  next_cache_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/next_cache_prod
+  ollama_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/ollama_data_prod
+  nginx_cache_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/nginx_cache_prod
+  nginx_logs_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/nginx_logs_prod
+  backend_uploads_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/backend_uploads_prod
+  backend_logs_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/backend_logs_prod
+  grafana_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/grafana_data_prod
+  prometheus_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/prometheus_data_prod
+  elasticsearch_data_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/elasticsearch_data_prod
+  postgres_backups_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/postgres_backups_prod
+  redis_conf_prod:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${VOLUME_PATH:-/opt/edupro/volumes}/redis_conf_prod
+
+# Production security configurations
+x-security-features: &prod-security
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  tmpfs:
+    - /tmp
+    - /var/run
+
+# Production resource configurations
+x-resource-limits: &prod-resources
+  limits:
+    memory: 2G
+    cpus: '2.0'
+  reservations:
+    memory: 1G
+    cpus: '1.0'
+
+# Production health check configurations
+x-health-check: &prod-healthcheck
+  test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+  interval: 30s
+  timeout: 10s
+  retries: 5
+  start_period: 120s
+
+# Production placement constraints
+x-placement-constraints: &prod-placement
+  placement:
+    constraints:
+      - node.labels.type == backend
+
+# Production restart policy
+x-restart-policy: &prod-restart
+  restart_policy:
+    condition: on-failure
+    delay: 5s
+    max_attempts: 3
+    window: 120s

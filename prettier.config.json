@@ -1,0 +1,128 @@
+{
+  // Основная конфигурация Prettier для EduPro LMS
+  "$schema": "http://json.schemastore.org/prettierrc",
+  
+  // Длина строки
+  "printWidth": 80,
+  
+  // Максимальная длина строки, после которой Prettier переносит код
+  "tabWidth": 2,
+  
+  // Использовать табы или пробелы
+  "useTabs": false,
+  
+  // Использовать точку с запятой
+  "semi": true,
+  
+  // Использовать одинарные или двойные кавычки
+  "singleQuote": true,
+  
+  // Избегать использования кавычек в объектах
+  "quoteProps": "as-needed",
+  
+  // Использовать трейлинг запятые
+  "trailingComma": "es5",
+  
+  // Использовать скобки в стрелочных функциях
+  "arrowParens": "avoid",
+  
+  // Добавлять пробелы в блоки
+  "bracketSpacing": true,
+  
+  // Помещать > многострочных элементов JSX на отдельную строку
+  "jsxBracketSameLine": false,
+  
+  // Использовать Unix-подобные символы перевода строки
+  "endOfLine": "lf",
+  
+  // Обертывать код в скобки при деструктуризации
+  "bracketSameLine": false,
+  
+  // Управление пробелами в угловых скобках
+  "embeddedLanguageFormatting": "auto",
+  
+  // Форматирование пробелов в строках
+  "proseWrap": "preserve",
+  
+  // Форматирование HTML
+  "htmlWhitespaceSensitivity": "css",
+  
+  // Управление разрывами строк в объектах
+  "bracketLine": true,
+  
+  // Форматирование вложенных объектов
+  "singleAttributePerLine": false,
+  
+  // Дополнительные параметры для специфических случаев
+  "overrides": [
+    {
+      // Конфигурация для JSON файлов
+      "files": "*.json",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 120
+      }
+    },
+    {
+      // Конфигурация для Markdown файлов
+      "files": "*.md",
+      "options": {
+        "tabWidth": 2,
+        "proseWrap": "always",
+        "printWidth": 80
+      }
+    },
+    {
+      // Конфигурация для YAML файлов
+      "files": "*.{yml,yaml}",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 80
+      }
+    },
+    {
+      // Конфигурация для GraphQL файлов
+      "files": "*.{gql,graphql}",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 80,
+        "singleQuote": false
+      }
+    },
+    {
+      // Конфигурация для TSX файлов
+      "files": "*.tsx",
+      "options": {
+        "semi": true,
+        "singleQuote": true,
+        "trailingComma": "es5",
+        "jsxSingleQuote": false
+      }
+    },
+    {
+      // Конфигурация для CSS файлов
+      "files": "*.{css,scss,sass,less}",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 120,
+        "singleQuote": false
+      }
+    },
+    {
+      // Конфигурация для HTML файлов
+      "files": "*.html",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 120
+      }
+    },
+    {
+      // Конфигурация для конфигурационных файлов
+      "files": "*.{js,json,yaml,yml}",
+      "options": {
+        "tabWidth": 2,
+        "printWidth": 120
+      }
+    }
+  ]
+}

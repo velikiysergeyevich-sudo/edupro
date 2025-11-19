@@ -1,0 +1,671 @@
+# Dependencies
+node_modules/
+jspm_packages/
+bower_components/
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Node.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next/
+out/
+.next/cache/
+.next/server/
+.next/static/
+.next/standalone/
+.next/trace/
+
+# Production environment files
+.env.production
+.env.local
+.env.development.local
+.env.test.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (except .env.example)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.backup
+.env.local.backup
+!*.env.example
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.db3
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+Icon?
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+*~
+.swm
+.idea/
+*.iml
+*.iws
+*.ipr
+*.bak
+*.tmp
+*.temp
+
+# Build outputs
+lib/
+tmp/
+compiled/
+
+# Testing
+coverage/
+.nyc_output/
+.jest/
+
+# CI/CD
+.semaphore/
+.circleci/
+.drone.yml
+.travis.yml
+
+# Cache
+.cache/
+.npm/
+.yarn/
+.yarn-cache/
+.bower-cache/
+.bower-registry/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Backup & temp files
+*.bak
+*.BAK
+*~
+.tmp
+.temp
+.swp
+.swo
+.DS_Store
+ehthumbs.db
+Icon?
+Thumbs.db
+*.orig
+
+# Secrets and sensitive information
+secrets/
+secrets/**
+credentials/
+credentials/**
+private.pem
+private.key
+id_rsa
+id_rsa.pub
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+
+# Session files
+sessions/
+sessions/**
+
+# Local configurations
+config/local.json
+config/production.json
+config/staging.json
+
+# Development database
+dev-database/
+dev-database/**
+database/
+database/**
+
+# Production database
+prod-database/
+prod-database/**
+
+# Test database
+test-database/
+test-database/**
+
+# Environment-specific configuration files
+config/env/
+config/env/**
+
+# Uploads and media
+uploads/
+upload/
+public/uploads/
+public/upload/
+media/
+public/media/
+assets/
+public/assets/
+
+# Error logs
+logs/
+public/logs/
+storage/logs/
+
+# Environment files
+.env.production
+.env.staging
+.env.testing
+.env.backup
+
+# Development files
+dev/
+dev/**
+
+# Production files
+prod/
+prod/**
+
+# Staging files
+staging/
+staging/**
+
+# Private files
+private/
+private/**
+
+# Public files that shouldn't be committed during build
+public/uploads/
+public/files/
+public/images/
+public/videos/
+public/audio/
+public/documents/
+
+# Cache directories
+.cache/
+.cache/**
+
+# IDE specific
+.vscode/
+.vs/
+.idea/
+
+# Vim specific
+*.swp
+*.swo
+*~
+
+# Emacs specific
+*~
+\#*\#
+
+# Security files
+security/
+secrets/
+credentials/
+*.secret
+*.token
+
+# Development specific files
+.env.local
+.env.*.local
+.env.local.*
+
+# Testing specific
+tests/
+test/
+spec/
+cypress/
+jest.config.*
+
+# Documentation
+docs/_build/
+docs/_build/**
+
+# Database migrations
+migrations/
+migrations/**
+
+# Temporary user files
+.user.ini
+*.user.ini
+
+# OS specific
+ehthumbs.db
+Thumbs.db
+Icon?
+
+# Backend specific (if Dockerfile is in root and we're building backend)
+backend/node_modules/
+backend/.next/
+backend/out/
+backend/dist/
+backend/build/
+backend/.nuxt/
+backend/public/dist/
+backend/public/build/
+backend/logs/
+backend/uploads/
+backend/public/uploads/
+
+# Frontend specific (if Dockerfile is in root and we're building frontend)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/dist/
+frontend/build/
+frontend/.nuxt/
+frontend/public/dist/
+frontend/public/build/
+frontend/logs/
+frontend/uploads/
+frontend/public/uploads/
+
+# Docker compose files (to avoid circular references)
+docker-compose.yml
+docker-compose.*.yml
+docker-compose.override.yml
+
+# Docker related (but keep Dockerfile)
+!Dockerfile
+Dockerfile.*
+
+# Development and debugging
+debug/
+debug/**
+.debug/
+.debug/**
+
+# Nginx and Apache
+nginx/
+nginx/**
+apache/
+apache/**
+
+# Kubernetes
+*.kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.*
+
+# Ansible
+*.retry
+
+# Vagrant
+.vagrant/
+.vagrant/**
+
+# Configuration backups
+config/*.backup
+config/*backup*
+config/backup/
+
+# Temporary and temporary-like files
+tmp/
+temp/
+tmp/**
+temp/**
+public/tmp/
+public/temp/
+
+# Backup files
+*~
+*.bak
+*.backup
+*.orig
+*.rej
+*.swp
+*.swo
+
+# Cache files
+cache/
+.cache/
+*.cache
+
+# Lock files
+*.lock
+package-lock.json  # Only if building from package.json
+yarn.lock  # Only if building from package.json
+
+# OS generated files that might appear in Docker builds
+.AppleDouble
+.LSOverride
+.Spotlight-V100/*
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Additional application specific patterns
+*.log
+logs/
+tmp/
+public/uploads/
+public/system/
+
+# Backup environment files
+.env.backup
+.env.backup.*
+.env.*.backup
+
+# Configuration files that might contain sensitive data
+config/database.yml
+config/secrets.yml
+config/credentials.yml
+config/master.key
+
+# Git files (not needed in Docker image)
+.git/
+.gitignore
+.gitattributes
+.gitmodules
+
+# README and documentation files (not needed in image, unless explicitly needed)
+README.md
+CHANGELOG.md
+TODO.md
+TODO
+NOTES
+docs/*.md
+docs/*.txt
+docs/**/*.md
+docs/**/*.txt
+
+# Additional files typically not needed in Docker images
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Development tools configuration
+.editorconfig
+.eslintignore
+.prettierignore
+.stylelintignore
+
+# Development configuration files
+.eslintrc
+.prettierrc
+.stylelintrc
+.babelrc
+.postcssrc
+.rolluprc
+.webpackrc
+
+# IDE configuration
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Testing artifacts
+coverage/
+.nyc_output/
+.jest/
+jest-coverage/
+test-results/
+
+# Lock files
+package-lock.json
+yarn.lock
+Gemfile.lock
+Pipfile.lock
+poetry.lock
+
+# Temporary files created during various operations
+*.tmp
+*.temp
+.tmp/**
+.temp/**
+
+# Local configuration files
+config/local.*
+config/env.local
+config/*.local
+
+# IDE cache and temporary files
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.cache/
+.nyc_config
+.nyc/
+
+# Development specific
+dev/
+development/
+dev/**
+development/**
+
+# Production specific
+prod/
+production/
+prod/**
+production/**
+
+# Staging specific
+staging/
+staging/**
+
+# Environment specific
+.env.staging
+.env.prod
+.env.production
+.env.development
+.env.dev
+
+# OS-specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Python specific (if Python packages are used)
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+.coverage.*
+
+# Additional security files
+security/
+security/**
+config/ssl/
+config/ssl-cert-snakeoil.key
+config/ssl-cert-snakeoil.pem
+config/ssl/certs/*
+config/ssl/private/*
+
+# Session files (not for Docker image)
+sess_*
+sessions/
+
+# Cache files (not for Docker image)
+cache/
+.cache/
+*.cache
+
+# Additional sensitive files
+config/secrets/**
+config/credentials/**
+config/keys.yml
+config/keys/**
+config/credentials/**
+
+# Temporary build files
+build/
+dist/
+out/
+lib/
+compiled/
+
+# Additional temporary files
+tmp/**
+temp/**
+public/tmp/**
+public/temp/**
+
+# Log files (not for image, unless for debugging)
+*.log
+logs/
+logs/**
+
+# Uploads (should be mounted, not included in image)
+uploads/**
+public/uploads/**
+media/**
+public/media/**
+
+# Additional files that shouldn't be in Docker image
+*.dmg
+*.iso
+*.exe
+*.msi
+*.deb
+*.rpm
+*.pkg
+
+# Configuration that might contain secrets
+config/application.yml
+config/env.yml
+
+# Backup files of any kind
+*.backup
+*.bak
+*.old
+*.orig
+*.original
+*.save
+*.tmp
+*.temp
+
+# Development tools
+.svn/
+.hg/
+.svn/**
+.hg/**
+
+# Additional IDE files
+.vs/
+.vs/**
+*.swm
+*.swn
+*.swo
+*.swp
+
+# Additional cache files
+node_modules/.cache/
+node_modules/.cache/**
+.npm/_cacache/
+.npm/_cacache/**
+.yarn/cache/
+.yarn/cache/**
+
+# Development only files
+dev/
+dev/**
+development/
+development/**
+node_modules/.bin/
+
+# Production specific (but development files)
+node_modules/.cache/
+node_modules/.cache/**
+!node_modules/  # We want to exclude cache but include the modules themselves
+
+# Additional sensitive files
+config/database.yml
+config/secrets.yml
+config/credentials.yml
+config/master.key
+config/initializers/secret_token.rb
+config/initializers/devise.rb
+config/initializers/carrierwave.rb
+config/initializers/fog.rb
+config/initializers/mail.rb
+config/initializers/smtp.rb
+config/initializers/redis.rb
+
+# Additional OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Icon?
+VolumeIcon.icns
+
+# SSH keys (very important to exclude)
+.ssh/
+.ssh/**
+.ssh/config
+.ssh/known_hosts
+.ssh/authorized_keys
+.ssh/config.d/
+.ssh/config.d/**
+.ssh/sockets/
+.ssh/sockets/**
+
+# Additional security files
+config/keys.yml
+config/keys/**
+config/secrets/**
+config/credentials/**
+
+# Configuration files that might have sensitive data
+config/cable.yml
+config/storage.yml
+config/resque.yml
+config/sidekiq.yml
+config/schedule.rb
+config/puma.rb
+config/unicorn.rb
+config/nginx.conf
+config/nginx/**
+config/ssl/**

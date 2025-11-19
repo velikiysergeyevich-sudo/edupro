@@ -1,0 +1,832 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+bower_components/
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Node.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+node_modules/
+jspm_packages/
+.nyc_output
+coverage/
+.nyc_output/
+.nyc_config
+.nyc/
+.instanbul.yml
+.coverage/
+.coverage*
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.cython/
+
+# Next.js
+.next/
+out/
+.next/cache/
+.next/server/
+.next/static/
+.next/standalone/
+.next/trace/
+
+# Next.js build output
+dist/
+build/
+
+# production environment file
+.env.production
+.env.local
+.env.development.local
+.env.test.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.backup
+.env.local.backup
+.env.production
+.env.staging
+.env.test
+.env.dev
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.db3
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+Icon?
+VolumeIcon.icns
+
+# Editor files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+.swm
+.idea/
+*.iml
+*.iws
+*.ipr
+*.bak
+*.tmp
+*.temp
+
+# Environment
+.env.local
+.env.*.local
+.env.local.*
+.env.*.local.*
+
+# IDE
+.vs/
+*.vsix
+*.code-workspace
+.settings/
+.project
+.classpath
+*.tmproj
+nbproject/
+
+# Build outputs
+lib/
+dist/
+tmp/
+compiled/
+
+# TypeScript
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+dist/
+out/
+build/
+
+# Testing
+coverage/
+.nyc_output/
+.jest/
+jest-coverage/
+
+# CI/CD
+.semaphore/
+.circleci/
+.github/
+.drone.yml
+.travis.yml
+.jenkinsfile
+.codebuild/
+.gitlab-ci.yml
+.gitlab/
+.drone/
+.drone.yml
+
+# Docker
+.docker/
+.dockerignore
+.dockerenv
+
+# Cache
+.cache/
+.npm/
+.yarn/
+.yarn-cache/
+.bower-cache/
+.bower-registry/
+.nuxt/
+.vuepress/dist
+.serverless/
+webpack-stats.json
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+.DS_Store
+.ftpquota
+.ssh/
+.rsync_cache/
+.rsync_cache
+Thumbs.db
+ehthumbs.db
+Icon?
+.Spotlight-V100
+.Trashes
+*.DS_Store
+._*
+
+# AWS
+.serverless/
+.serverless_plugins/
+
+# Local development
+.debug/
+.debug_ide/
+
+# Sentry
+.sentryclirc
+
+# Redis
+dump.rdb
+
+# PostgreSQL
+pgdata/
+
+# MongoDB
+*.db
+*.db.*
+
+# Security
+security/
+secrets/
+credentials/
+private.pem
+private.key
+id_rsa
+id_rsa.pub
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+
+# Analytics
+.gaia/
+.gaia/*
+.gaia/**/*
+
+# Documentation
+docs/_build/
+docs/_build/**
+
+# Database migrations
+migrations/
+migrations/**
+
+# Uploads and media
+uploads/
+upload/
+public/uploads/
+public/upload/
+media/
+public/media/
+assets/
+public/assets/
+
+# Email templates
+emails/
+public/emails/
+
+# Temporary files for file upload
+temp/
+tmp/
+public/temp/
+public/tmp/
+
+# Error logs
+logs/
+public/logs/
+storage/logs/
+
+# Environment specific
+.env.production
+.env.staging
+.env.testing
+.env.backup
+
+# Legacy files
+legacy/
+old/
+public/old/
+
+# Configuration backups
+config/
+config/**
+
+# API keys and tokens
+*.key
+*.token
+*.env
+.env.*
+
+# Browser extensions
+*.crx
+*.xpi
+*.user.js
+*.user.css
+
+# Backup & temp files
+*.bak
+*.BAK
+*~
+*.tmp
+*.temp
+*.swp
+*.swo
+.DS_Store
+ehthumbs.db
+Icon?
+Thumbs.db
+*.orig
+
+# Secrets and sensitive information
+secrets/
+secrets/**
+credentials/
+credentials/**
+config/secrets.yml
+config/credentials.yml.enc
+*.secret
+
+# Session files
+sessions/
+sessions/**
+
+# Redis
+redis/
+redis/**
+
+# MongoDB
+mongodb/
+mongodb/**
+dump/
+dump/**
+
+# Elasticsearch
+elasticsearch/
+elasticsearch/**
+es-data/
+es-data/**
+
+# Local configurations
+config/local.json
+config/production.json
+config/staging.json
+
+# Environment-specific configuration files
+config/env/
+config/env/**
+
+# Development database
+dev-database/
+dev-database/**
+database/
+database/**
+
+# Production database
+prod-database/
+prod-database/**
+
+# Test database
+test-database/
+test-database/**
+
+# Development files
+dev/
+dev/**
+
+# Production files
+prod/
+prod/**
+
+# Staging files
+staging/
+staging/**
+
+# Environment files
+.env.*
+!*.env.example
+!*.env.default
+.env.backup
+
+# Frontend specific
+frontend/.next/
+frontend/out/
+frontend/node_modules/
+frontend/.nuxt/
+frontend/dist/
+
+# Backend specific
+backend/node_modules/
+backend/dist/
+backend/build/
+backend/public/dist/
+backend/public/build/
+
+# Mobile
+mobile/
+mobile/**
+
+# Desktop
+desktop/
+desktop/**
+
+# Deployment
+deploy/
+deploy/**
+deployment/
+deployment/**
+
+# Private files
+private/
+private/**
+
+# Public files that shouldn't be committed
+public/uploads/
+public/files/
+public/images/
+public/videos/
+public/audio/
+public/documents/
+
+# Cache directories
+.cache/
+.cache/**
+node_modules/.cache/
+node_modules/.cache/**
+
+# Temporary user files
+.user.ini
+*.user.ini
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Icon?
+VolumeIcon.icns
+
+# IDE specific
+.vscode/
+.vscode/**
+.vs/
+.vs/**
+.idea/
+.idea/**
+*.sublime-project
+*.sublime-workspace
+
+# Vim specific
+*.swp
+*.swo
+*~
+.netrwhist
+Session.vim
+.netrw*
+
+# Emacs specific
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+TRAMP*
+.\#*
+\#*\
+*.el~
+
+# Kate specific
+*.kate-swp
+
+# NetBeans specific
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# Code::Blocks specific
+*.depend
+*.layout
+*.cbp
+*.workspace
+
+# Dev-C++ specific
+*.dev
+
+# Visual Studio specific
+*.opensdf
+*.sdf
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code specific
+.vscode/
+.vscode-test/
+
+# JetBrains specific
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Eclipse specific
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.recommenders
+
+# Android specific
+*.apk
+*.ap_
+build/
+.externalNativeBuild
+.cxx/
+
+# Xcode specific
+*.xcodeproj
+*.xcworkspace
+*.pbxuser
+*.perspective
+*.perspectivev3
+*.mode1v3
+*.mode2v3
+*.xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+
+# QtCreator specific
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.moc
+*.moc.cpp
+*.qm~
+
+# CodeLite specific
+*.project
+*.workspace
+*.user
+*.session
+
+# Sublime Text specific
+*.sublime-workspace
+*.sublime-project
+
+# Komodo specific
+*.komodoproject
+.komodotools
+
+# Nimrod Compiler specific
+*.nim.cache
+*.nim.cfg
+
+# Code::Blocks specific
+*.cbp
+*.workspace
+*.layout
+
+# CLion specific
+cmake-build-*/
+*.cmake
+CMakeCache.txt
+CMakeFiles/
+Testing/
+cmake_install.log
+DartConfiguration.*
+CTestTestfile.cmake
+build/
+b/
+bin/
+
+# Qt Creator specific
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.moc
+*.moc.cpp
+*.qm~
+
+# Go specific
+*.out
+bin/
+pkg/
+
+# Python specific
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.tox/**
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache/
+.pytest_cache/**
+.hypothesis/
+.hypothesis/**
+.coverage*
+.pyup.yml
+.isort.cfg
+*.pot
+
+# Docker specific
+.dockerignore
+.docker/
+.docker/**
+!docker-compose.yml
+!docker-compose.*.yml
+
+# Kubernetes specific
+*.kubeconfig
+
+# Terraform specific
+*.tfstate
+*.tfstate.*
+
+# Ansible specific
+*.retry
+
+# Vagrant specific
+.vagrant/
+.vagrant/**
+Gemfile.lock
+
+# Nginx
+nginx/
+nginx/**
+
+# Apache
+.htaccess
+logs/
+logs/**
+
+# Custom application specific
+*.log
+logs/
+tmp/
+public/uploads/
+public/system/
+.env.local
+.env.*.local
+.env.production
+.env.staging
+.env.testing
+.env.development
+.env.backup
+.env.backup.*
+
+# Backup files
+*~
+*.bak
+*.backup
+*.orig
+*.rej
+*.swp
+*.swo
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+.temp/
+
+# Session files
+sess_*
+sessions/
+
+# Cache files
+cache/
+.cache/
+*.cache
+
+# Lock files
+*.lock
+package-lock.json
+yarn.lock
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Icon?
+
+# Additional sensitive files
+config/database.yml
+config/secrets.yml
+config/credentials.yml
+config/master.key
+config/cable.yml
+config/storage.yml
+config/initializers/secret_token.rb
+config/initializers/devise.rb
+config/application.yml
+config/env.yml
+config/keys.yml
+config/keys/**
+config/credentials/**
+config/secrets/**
+config/database/**
+config/environments/production.rb
+config/deploy/production.rb
+config/initializers/secret_token.rb
+config/initializers/session_store.rb
+config/initializers/omniauth.rb
+config/initializers/carrierwave.rb
+config/initializers/fog.rb
+config/initializers/mail.rb
+config/initializers/smtp.rb
+config/initializers/redis.rb
+config/initializers/mongoid.yml
+config/mongoid.yml
+config/redis.yml
+config/resque.yml
+config/sidekiq.yml
+config/schedule.rb
+config/puma.rb
+config/unicorn.rb
+config/nginx.conf
+config/nginx/**
+config/ssl/**
+config/ssl-cert-snakeoil.key
+config/ssl-cert-snakeoil.pem
+config/ssl/certs/*
+config/ssl/private/*
+config/secrets/**
+config/initializers/secret_token.rb
+config/initializers/devise.rb
+
+# SSL certificates
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.csr
+*.p7b
+*.p7c
+*.p7s
+*.p8
+*.p8e
+*.p8a
+*.p8b
+*.p8c
+*.p8d
+*.p8e
+*.p8f
+*.p8g
+*.p8h
+*.p8i
+*.p8j
+*.p8k
+*.p8l
+*.p8m
+*.p8n
+*.p8o
+*.p8p
+*.p8q
+*.p8r
+*.p8s
+*.p8t
+*.p8u
+*.p8v
+*.p8w
+*.p8x
+*.p8y
+*.p8z
+
+# Additional application specific
+*.env
+.env.local
+.env.dev
+.env.development
+.env.staging
+.env.prod
+.env.production
+.env.backup
+.env.backup.*
+
+# Development specific
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.vscode/recommendations.json
+.editorconfig
+.gitattributes
+.eslintignore
+.prettierignore
+.stylelintignore
+.nvmrc
+.yarnrc
+.prettierrc
+.eslintrc
+.stylelintrc
+.babelrc
+.postcssrc
+.rolluprc
+.webpackrc
+.vimrc
+.emacs
